@@ -1,156 +1,213 @@
-# Clínica Veterinaria "Patitas"
+<div align="center">
 
-Sistema en Java para informatizar la atención de la clínica veterinaria "Patitas".
+# 🐾 Patitas
 
-> Trabajo Práctico Obligatorio de Paradigma Orientado a Objetos (UADE) — **Propuesta B: Clínica veterinaria**.
+### Sistema de gestión para una clínica veterinaria
 
-## Integrantes
+**Un lugar para organizar el cuidado de cada mascota.**
 
-| Nombre y Apellido | Legajo  | GitHub              |
-|-------------------|---------|---------------------|
-| Adrian Maldonado  | 1220625 | @ADRIANOBAANANO1    |
-| Santiago Coco     | 1220810 | @ST-BL4CK-ST        |
-| Milena Mendez     | 1214694 | @milemendez-17      |
+`Java` · `Programación Orientada a Objetos` · `Aplicación de consola` · `MVC / GRASP / SOLID`
 
-## Datos de la cursada
+**Estado:** versión original funcional · **Patitas 2.0:** en desarrollo
 
-- **Materia:** Paradigma Orientado a Objetos
-- **Comisión:** _Miercoles Turno Tarde_
-- **Docente:** _Leon Maria Angela_
-- **Entrega Etapa 1:** 25/10/2026 (tag `etapa-1`)
-- **Entrega Etapa 2:** 04/11/2026 (tag `etapa-2`)
-- **Defensa:** 11/11/2026
+</div>
+
 ---
 
-# Etapa 2 — Implementación en Java
+## 🌿 Sobre el proyecto
 
-> Todo el código está en la carpeta `Estructura Archivos/`. Los comandos de abajo se ejecutan desde esa carpeta (`cd "Estructura Archivos"`).
+**Patitas** es una aplicación de consola escrita en Java para gestionar las operaciones de una clínica veterinaria: desde registrar una mascota y asignarle un turno hasta documentar una consulta, administrar el inventario y facturar la atención.
 
-## Descripción
+Se desarrolló como Trabajo Práctico Obligatorio de **Paradigma Orientado a Objetos (UADE)**, a partir de la *Propuesta B: Clínica veterinaria*. La implementación utiliza jerarquías de clases, polimorfismo, controladores GRASP y abstracciones orientadas a reducir el acoplamiento.
 
-Aplicación de consola en Java para una clínica veterinaria. Implementa registro de dueños y mascotas, transferencia de mascotas, turnos, urgencias, consultas e historia clínica, vacunas y recordatorios, stock por lotes, facturación, pagos y notas de crédito.
+> **Nota sobre esta rama:** `feature/patitas-2.0` conserva la aplicación de consola mientras se preparan mejoras. La interfaz JavaFX y la persistencia JSON **todavía no están implementadas**.
 
-La implementación parte del diagrama final de la Etapa 1. Se mantuvieron los controladores GRASP, la jerarquía polimórfica de mascotas y tipos de atención, y las abstracciones `IServicioStock` e `ICalculadorDescuento` definidas por DIP.
+## ✨ Funcionalidades
 
-## Requisitos
+| Área | Capacidades actuales |
+| --- | --- |
+| 🐶 Mascotas y dueños | Registro de propietarios y mascotas; transferencia de mascotas conservando su historia. |
+| 📅 Turnos | Asignación, reprogramación, cancelación, ausencias y atención de urgencias. |
+| 🩺 Atención clínica | Consultas, tratamientos, vacunación e historia clínica con notas rectificatorias. |
+| 💉 Vacunas | Definiciones, aplicaciones y recordatorios. |
+| 📦 Inventario | Productos y lotes; control de stock y vencimientos. |
+| 🧾 Facturación | Facturas, pagos, descuentos, recargos y notas de crédito. |
+| 👥 Acceso por roles | Inicio de sesión y menús específicos para recepción, veterinarios y administración. |
 
-- Java 17 o superior.
-- Ejecutar los comandos desde la carpeta raíz del proyecto.
-- No requiere Maven, Gradle, JUnit ni librerías externas.
+### Algunas reglas de negocio
 
-## Estructura
+- Los turnos de un mismo veterinario no pueden superponerse y deben respetar su disponibilidad.
+- Las cancelaciones con menos de dos horas de anticipación generan un cargo del **20 %** del arancel.
+- Las urgencias pueden desplazar un turno según las reglas del sistema, sin encadenar desplazamientos.
+- Solo el personal veterinario puede registrar y confirmar información clínica.
+- Una consulta confirmada preserva su historia; las correcciones se realizan mediante notas rectificatorias.
+- Antes de confirmar una consulta se verifica el stock, y los productos se descuentan por lote priorizando el vencimiento más cercano válido.
+- Se contemplan descuentos por pago en efectivo (**10 %**) y plan (**15 %**, se aplica el mayor), además de un recargo por crédito (**8 %**) después del descuento.
 
-- `src/`: código fuente Java.
-- `test/`: pruebas unitarias y funcionales ejecutables sin librerías externas.
-- `docs/`: plan de pruebas, resultados, informe final y UML actualizado.
-- `data/`: persistencia binaria y log de notificaciones.
+Para las reglas y decisiones completas de la implementación original, consultá el [informe de la Etapa 2](docs/historico/etapa-2/informe_final.md).
 
-## Compilación
+## 🛠️ Tecnologías y diseño
+
+- **Java 17 o superior** para compilar y ejecutar la aplicación original.
+- **POO:** herencia, clases abstractas, interfaces, polimorfismo y excepciones propias.
+- **Separación de responsabilidades:** menús de consola, controladores y entidades de dominio.
+- **GRASP y SOLID:** aplicación de controladores y abstracciones como `IServicioStock` e `ICalculadorDescuento`.
+- **Persistencia actual:** serialización de objetos Java (`ObjectInputStream` / `ObjectOutputStream`).
+- **Pruebas:** clases Java ejecutables sin dependencias externas.
+
+La versión actual **no requiere Maven, Gradle, JUnit ni bibliotecas externas**. La futura incorporación de nuevas tecnologías se documentará cuando esté implementada.
+
+## 🚀 Cómo ejecutar Patitas
+
+### Requisitos
+
+- JDK **17 o superior** instalado.
+- Una terminal ubicada en la **raíz del repositorio**.
+
+### 1. Compilar
+
+**Linux / macOS (Bash)**
 
 ```bash
 mkdir -p out
-javac -encoding UTF-8 -d out $(find src -name "*.java" | sort)
+javac -encoding UTF-8 -d out $(find src -name '*.java' | sort)
 ```
 
-## Ejecución
+**Windows (PowerShell)**
+
+```powershell
+New-Item -ItemType Directory -Force out | Out-Null
+$fuentes = @(Get-ChildItem -Path src -Recurse -Filter *.java | ForEach-Object { $_.FullName })
+javac -encoding UTF-8 -d out $fuentes
+```
+
+### 2. Iniciar la aplicación
+
+**Linux, macOS y Windows (PowerShell)**
 
 ```bash
 java -cp out ar.edu.uade.patitas.app.Main
 ```
 
-### Autenticación y Control de Acceso
+> En Windows se recomienda utilizar PowerShell (no pegar los comandos Bash en `cmd.exe`). También podés abrir el proyecto en IntelliJ IDEA, configurar el JDK y ejecutar `ar.edu.uade.patitas.app.Main`.
 
-El sistema cuenta con autenticación por archivo de texto plano ubicado en `data/usuarios.txt`.
-Formato de cada registro: `usuario;contrasenia` (donde el usuario corresponde al legajo del personal clínico).
-Si el archivo `data/usuarios.txt` no existe al iniciar la aplicación, se crea automáticamente con las credenciales demo.
+La aplicación inicia con un formulario de acceso en consola y muestra el menú correspondiente al rol del usuario.
 
-**Usuarios y contraseñas de prueba:**
+### Credenciales de demostración
 
-| Legajo | Contraseña | Rol | Nombre |
-|---|---|---|---|
-| `R001` | `1234` | Recepcionista | Ana Perez |
-| `V001` | `1234` | Veterinario | Carla Diaz (MP: `MP100`) |
-| `A001` | `1234` | Administrador | Luis Gomez |
+| Rol | Legajo | Contraseña | Usuario |
+| --- | --- | --- | --- |
+| Recepción | `R001` | `1234` | Ana Pérez |
+| Veterinaria | `V001` | `1234` | Carla Díaz (`MP100`) |
+| Administración | `A001` | `1234` | Luis Gómez |
 
-**Mecanismo de Login:**
-- Al arrancar la aplicación se solicitan usuario (legajo) y contraseña.
-- Se permiten hasta **3 intentos** fallidos; si se superan, el sistema guarda el estado y se cierra de manera segura.
-- Si el usuario existe en `data/usuarios.txt` pero no tiene personal asociado en el sistema, se advierte al operador.
-- Cada rol accede a un menú específico y polimórfico (`MenuRecepcionista`, `MenuVeterinario`, `MenuAdministrador`) con numeración consecutiva.
-- Todos los menús disponen de la opción **Cerrar sesión**, que regresa a la pantalla de login para permitir cambiar de usuario sin reiniciar la aplicación, y de la opción **Guardar y salir**.
+Estas credenciales son **ficticias y exclusivas del entorno de demostración**. Se almacenan en `data/usuarios.txt`, con formato `legajo;contrasenia`. Si el archivo no existe, el sistema puede crearlo con usuarios demo al iniciarse.
 
-### Gestión de Usuarios (Exclusivo Administrador)
-El Administrador cuenta con la opción "Gestionar usuarios" que permite:
-1. **Crear usuario**: Alta atómica de un nuevo `PersonalClinica` (Recepcionista, Veterinario o Administrador) con validación de legajo y documento no duplicados, configuración de horario de atención por defecto (lunes a sábado de 9 a 19 para veterinarios) y registro de contraseña en `data/usuarios.txt`.
-2. **Modificar usuario**: Actualización de contraseña (validando que no contenga `;` ni esté vacía) y actualización de datos de contacto (teléfono).
-3. **Listar usuarios**: Visualización de los usuarios registrados y su rol en la clínica.
+El inicio de sesión permite **hasta tres intentos fallidos**, y cada rol dispone de sus propias opciones, además de cerrar sesión o guardar y salir.
 
-### Supuestos de Dominio: Unidad de Peso
-- **Almacenamiento**: Todo peso dentro del dominio (mascotas y peso del día en consultas clínicas) se almacena y procesa exclusivamente en **kilogramos (kg)**.
-- **Entrada por consola**: La consola permite ingresar el peso en kilogramos (`1=kg`) o en libras (`2=lb`). En caso de ingresar libras, el sistema aplica la conversión estándar: `1 lb = 0.45359237 kg`.
-- Todas las salidas por pantalla e historia clínica indican explícitamente la unidad `"kg"`.
+## 🧪 Pruebas
 
-Datos de prueba principales:
+Primero compilá el código principal siguiendo las instrucciones anteriores. Después compilá y ejecutá las pruebas según tu sistema operativo.
 
-- Dueño: documento `40000001`.
-- Mascota: ID `M001`.
-- Veterinario: matrícula `MP100`.
-- Productos: `P001` (Antibiótico) y `P002` (Vacuna antirrábica).
-- Vacuna: `Antirrabica`.
-
-## Pruebas
-
-Primero compilar el código principal y luego las pruebas:
+**Linux / macOS (Bash)**
 
 ```bash
 mkdir -p out-test
-javac -encoding UTF-8 -cp out -d out-test $(find test -name "*.java" | sort)
+javac -encoding UTF-8 -cp out -d out-test $(find test -name '*.java' | sort)
 java -cp out:out-test ar.edu.uade.patitas.test.PruebasUnitarias
 java -cp out:out-test ar.edu.uade.patitas.test.PruebasFuncionales
 ```
 
-Resultados obtenidos en la puesta a punto incluida:
+**Windows (PowerShell)**
 
-- Pruebas unitarias: **35 correctas, 0 fallidas**.
-- Pruebas funcionales: **17 correctas, 0 fallidas**.
-- Smoke test de consola: inicio de sesión por TXT, menú polimórfico por rol, consulta de turnos, alta de usuario y guardado: correcto.
+```powershell
+New-Item -ItemType Directory -Force out-test | Out-Null
+$pruebas = @(Get-ChildItem -Path test -Recurse -Filter *.java | ForEach-Object { $_.FullName })
+javac -encoding UTF-8 -cp out -d out-test $pruebas
+java -cp 'out;out-test' ar.edu.uade.patitas.test.PruebasUnitarias
+java -cp 'out;out-test' ar.edu.uade.patitas.test.PruebasFuncionales
+```
 
-Los resultados completos están en `docs/resultados_pruebas_unitarias.txt`, `docs/resultados_pruebas_funcionales.txt` y `docs/smoke_consola.txt`.
+> **Diferencia importante:** en el classpath, Linux/macOS utiliza `:` y Windows utiliza `;`. Ejecutá estos comandos desde la raíz del repositorio.
 
-## Persistencia
+En la puesta a punto documentada del TP original se registraron **35 verificaciones unitarias y 17 funcionales correctas, sin fallos**. El archivo de resultados funcionales enumera **12 casos identificados como PF-01 a PF-12**; la cantidad de verificaciones y la de casos no son necesariamente equivalentes.
 
-El sistema usa serialización de objetos con `ObjectOutputStream` y `ObjectInputStream`. El archivo principal es `data/patitas.dat`. La información se carga al iniciar y se guarda al salir desde el menú.
+La compilación y ambas suites volvieron a ejecutarse sin fallos después de reorganizar el repositorio para Patitas 2.0.
 
-Las notificaciones simuladas se muestran por consola y se agregan a `data/notificaciones.log` cuando corresponde.
+Documentación de pruebas:
 
-## Decisiones de implementación respecto de la Etapa 1
+- [Plan de pruebas funcionales](docs/pruebas/plan_pruebas_funcionales.md)
+- [Resultados de pruebas unitarias](docs/pruebas/resultados_pruebas_unitarias.txt)
+- [Resultados de pruebas funcionales](docs/pruebas/resultados_pruebas_funcionales.txt)
+- [Registro histórico de la consola](docs/historico/etapa-2/smoke_consola.txt)
 
-La referencia de contenidos no desarrolla la API de `java.time`. Para evitar depender de métodos no cubiertos, se reemplazaron `LocalDate`, `LocalTime` y `LocalDateTime` por clases propias `Fecha`, `Hora` y `FechaHora`. Estas implementan comparación, suma de días/minutos y cálculo del día de la semana mediante lógica propia.
+## 💾 Persistencia actual
 
-También se incorporaron cambios necesarios surgidos durante la codificación:
+Patitas guarda su estado mediante **serialización binaria de Java** en `data/patitas.dat`. Los usuarios demo y sus contraseñas se almacenan en `data/usuarios.txt`. Las notificaciones simuladas pueden quedar registradas en `data/notificaciones.log`.
 
-- `EstadoFactura` agrega `PENDIENTE`, porque la factura se crea al confirmar la consulta y queda emitida recién al registrar el pago.
-- `Producto` agrega `precioUnitario`, requerido para construir las líneas de factura.
-- `Lote` agrega `codigo`, necesario para identificar el lote consumido por una vacuna.
-- `Tratamiento` agrega `cantidad`, para poder descontar y facturar unidades.
-- `VacunaDefinicion` referencia al `Producto` de stock que representa la dosis.
-- `IServicioStock` recibe una `Consulta` completa para verificar también vacunas y evitar descuentos parciales.
-- Se agregó `ServicioNotificaciones` como fabricación pura para consola y archivo.
+La carpeta `data/` contiene archivos **locales de ejecución** y está excluida de Git mediante `.gitignore`.
 
-El detalle está en `docs/informe_final.md` y `docs/uml/diagrama_clases_etapa2.puml`.
+> Para Patitas 2.0 está prevista una migración a un formato JSON legible. **Por ahora el programa sigue utilizando `.dat`.**
 
-## Reglas de negocio destacadas implementadas
+## 🗂️ Estructura del repositorio
 
-- No se superponen turnos del mismo veterinario y se respetan sus horarios.
-- Cancelación con menos de dos horas: cargo del 20% del arancel.
-- Tres ausencias consecutivas activan la seña pendiente.
-- La urgencia usa el veterinario de guardia y puede desplazar un único turno, sin cadena de desplazamientos.
-- Solo el veterinario registra datos clínicos, tratamientos, vacunas y confirmaciones.
-- No se indica tratamiento sin peso del día.
-- La historia clínica confirmada no se modifica; las correcciones son notas rectificatorias.
-- El stock se verifica antes de confirmar y se descuenta por lote con vencimiento más próximo, ignorando lotes vencidos.
-- Si falta stock, no se cambia el turno, no se agrega historia y no se descuenta ninguna unidad.
-- Facturación: efectivo 10%, plan 15% (se usa el mayor), crédito 8% de recargo luego del descuento.
-- Una factura emitida se anula mediante nota de crédito.
-- Recordatorios de vacunas y detección de vacunas vencidas según las reglas definidas.
+```text
+.
+├── src/              # Código fuente de la aplicación
+├── test/             # Pruebas unitarias y funcionales
+├── docs/
+│   ├── historico/    # Documentación original de las entregas
+│   ├── pruebas/      # Plan y resultados de pruebas
+│   └── uml/          # Diagramas PlantUML
+├── data/             # Archivos locales (ignorados por Git)
+├── Patitas.iml       # Configuración del módulo de IntelliJ
+└── README.md
+```
 
+El código se organiza bajo el paquete `ar.edu.uade.patitas`, con áreas como `app`, `personas`, `mascotas`, `turnos`, `historia`, `stock`, `facturacion`, `persistencia` y `notificaciones`.
+
+## 📚 Documentación
+
+El repositorio incluye documentación técnica, diagramas UML y registros de pruebas.
+
+Los documentos correspondientes a las entregas originales de la materia se conservan en `docs/historico/` como referencia.
+
+La documentación actualizada de **Patitas 2.0** se incorporará conforme se implementen y validen sus nuevas funcionalidades.
+
+En la implementación original se utilizaron las clases propias `Fecha`, `Hora` y `FechaHora` en lugar de `java.time`, para adecuarse a los contenidos de la materia. El detalle de esta y otras decisiones se conserva en la documentación histórica.
+
+## 🐾 Camino a Patitas 2.0
+
+La siguiente versión busca mejorar la experiencia de uso y facilitar el mantenimiento **sin reemplazar de inmediato la aplicación de consola**.
+
+- [ ] Incorporar una interfaz gráfica de escritorio con **JavaFX**.
+- [ ] Incorporar un inicio de sesión y paneles visuales según el rol.
+- [ ] Mostrar listados de mascotas, dueños y turnos.
+- [ ] Implementar al menos un circuito de negocio completo desde la GUI.
+- [ ] Migrar el almacenamiento del sistema de `.dat` a **JSON**.
+- [ ] Revisar responsabilidades arquitectónicas y ampliar las pruebas.
+- [ ] Actualizar los diagramas UML y la documentación técnica.
+
+Estas son **mejoras planificadas**, no funcionalidades disponibles todavía.
+
+## 🎓 Origen académico y autores
+
+Proyecto realizado para **Paradigma Orientado a Objetos — UADE**.
+
+| Integrante | Legajo | GitHub |
+| --- | --- | --- |
+| Adrian Maldonado | 1220625 | `@ADRIANOBAANANO1` |
+| Santiago Coco | 1220810 | `@ST-BL4CK-ST` |
+| Milena Mendez | 1214694 | `@milemendez-17` |
+
+**Comisión:** miércoles, turno tarde · **Docente:** Leon Maria Angela
+
+**Etapa 1:** 25/10/2026 (`etapa-1`) · **Etapa 2:** 04/11/2026 (`etapa-2`) · **Defensa:** 11/11/2026
+
+---
+
+<div align="center">
+
+*Hecho con Java, paciencia y unas cuantas patitas.* 🐾
+
+</div>
