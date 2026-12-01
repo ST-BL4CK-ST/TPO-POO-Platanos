@@ -1,0 +1,44 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'ar.edu.uade'
+version = '2.0.0-SNAPSHOT'
+
+application {
+    mainClass = 'ar.edu.uade.patitas.app.Main'
+}
+
+sourceSets {
+    main {
+        java {
+            srcDirs = ['src']
+        }
+    }
+
+    test {
+        java {
+            srcDirs = ['test']
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+tasks.register('pruebasUnitarias', JavaExec) {
+    group = 'verification'
+    description = 'Ejecuta las pruebas unitarias de Patitas'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'ar.edu.uade.patitas.test.PruebasUnitarias'
+}
+
+tasks.register('pruebasFuncionales', JavaExec) {
+    group = 'verification'
+    description = 'Ejecuta las pruebas funcionales de Patitas'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'ar.edu.uade.patitas.test.PruebasFuncionales'
+}
