@@ -37,6 +37,9 @@ import ar.edu.uade.patitas.turnos.Turno;
 import ar.edu.uade.patitas.turnos.Vacunacion;
 import ar.edu.uade.patitas.app.ServicioAutenticacion;
 import ar.edu.uade.patitas.app.SistemaPatitas;
+import ar.edu.uade.patitas.reportes.ExportadorFichaMascotaTXT;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.File;
 import java.io.IOException;
 import java.util.Scanner;
@@ -60,6 +63,7 @@ public class PruebasUnitarias {
         probarReintentoLectura();
         probarReglasAuditoriaT9();
         probarServicioAutenticacion();
+        probarExportadorFichaMascotaTXT();
         System.out.println("RESULTADO: " + correctas + " correctas, " + fallidas + " fallidas");
     }
 
@@ -659,6 +663,92 @@ public class PruebasUnitarias {
         } finally {
             if (archivo.exists()) {
                 archivo.delete();
+            }
+        }
+    }
+
+
+    private static void probarExportadorFichaMascotaTXT() {
+        Path archivo = null;
+
+        try {
+            Escenario e = crearEscenario(5);
+
+            ControladorTurnos turnos = new ControladorTurnos();
+
+            Turno turno = turnos.asignarTurno(
+                    e.recepcionista,
+                    e.mascota,
+                    e.veterinario,
+                    new FechaHora(
+                            new Fecha(2, 11, 2026),
+                            new Hora(14, 0)),
+                    new ConsultaGeneral(1000)
+            );
+
+            ControladorConsultas consultas = new ControladorConsultas(
+                    e.stock,
+                    new ControladorFacturacion(
+                            new CalculadorDescuento()));
+
+            Consulta consulta = consultas.crearConsulta(
+                    e.veterinario, turno);
+
+            consultas.registrarDatosClinicos(
+                    e.veterinario,
+                    consulta,
+                    "Control general",
+                    10,
+                    "Paciente saludable",
+                    "Sin observaciones"
+            );
+
+            consultas.confirmarConsulta(e.veterinario, consulta);
+
+            ExportadorFichaMascotaTXT exportador =
+                    new ExportadorFichaMascotaTXT();
+
+            String contenido = exportador.generarContenido(
+                    e.mascota);
+
+            verificar("Ficha TXT incluye datos de mascota",
+                    contenido.contains("Toby")
+                            && contenido.contains("M1")
+                            && contenido.contains("Mestizo"));
+
+            verificar("Ficha TXT incluye propietario",
+                    contenido.contains("Juan Perez")
+                            && contenido.contains("a@b.com"));
+
+            verificar("Ficha TXT incluye historia clinica",
+                    contenido.contains("Control general")
+                            && contenido.contains("Paciente saludable")
+                            && contenido.contains("Vet Uno"));
+
+            archivo = Files.createTempFile(
+                    "patitas_ficha_", ".txt");
+
+            exportador.exportar(e.mascota, archivo);
+
+            verificar("Ficha TXT se guarda correctamente",
+                    Files.exists(archivo)
+                            && Files.readString(archivo)
+                            .equals(contenido));
+
+        } catch (Exception ex) {
+            System.out.println(
+                    "Error en exportador TXT: " + ex.getMessage());
+
+            verificar("Exportador TXT sin excepciones", false);
+
+        } finally {
+            if (archivo != null) {
+                try {
+                    Files.deleteIfExists(archivo);
+                } catch (java.io.IOException ex) {
+                    System.out.println(
+                            "No se pudo eliminar el archivo temporal");
+                }
             }
         }
     }

@@ -61,3 +61,34 @@ Después agregué tres pruebas unitarias para comprobar los posibles resultados 
 Finalmente, ejecuté las pruebas del proyecto y obtuve **55 verificaciones unitarias y 17 funcionales correctas, sin fallos**.
 
 **Clases involucradas:** `Main`, `ServicioAutenticacion`, `RepositorioUsuarios`, `SistemaPatitas` y `PruebasUnitarias`.
+
+---
+## CAMBIO-003 — Exportación de fichas clínicas TXT
+
+### 1. ¿Qué pasaba?
+
+Patitas ya permitía registrar mascotas, propietarios y consultas clínicas, pero toda esa información se consultaba desde el sistema.
+
+Quería agregar una forma de generar un documento individual con los datos de cada mascota y su historia clínica, sin modificar la persistencia existente.
+
+### 2. ¿Qué cambié?
+
+Creé `ExportadorFichaMascotaTXT`, una clase encargada de generar fichas en formato de texto.
+
+Cada ficha incluye los datos generales de la mascota, la información del propietario y las consultas registradas, junto con sus diagnósticos, observaciones, tratamientos, vacunas y notas rectificatorias cuando corresponda.
+
+Separé la generación del contenido de la escritura del archivo, para poder probar ambas operaciones de forma independiente.
+
+También agregué la opción **Exportar ficha de mascota (TXT)** al menú de recepcionista. Desde ahí se puede seleccionar una mascota por su ID y generar el archivo.
+
+El exportador no depende de la consola, así que también se puede reutilizar desde la interfaz gráfica.
+
+### 3. ¿Cómo lo comprobé?
+
+Agregué cuatro verificaciones unitarias para comprobar que la ficha incluye los datos de la mascota, del propietario y de su historia clínica, además de verificar que el archivo se guarde correctamente.
+
+Las pruebas unitarias terminaron con **59 verificaciones correctas, sin fallos**.
+
+También probé la exportación manualmente desde el menú de recepcionista. El TXT se generó correctamente y pude abrirlo para revisar tanto el contenido como su formato.
+
+**Clases involucradas:** `ExportadorFichaMascotaTXT`, `Mascota`, `Duenio`, `Consulta`, `MenuRecepcionista` y `PruebasUnitarias`.

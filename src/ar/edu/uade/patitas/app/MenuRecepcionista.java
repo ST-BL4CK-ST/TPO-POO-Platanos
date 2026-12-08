@@ -22,6 +22,9 @@ import ar.edu.uade.patitas.tiempo.FechaHora;
 import ar.edu.uade.patitas.turnos.Atencion;
 import ar.edu.uade.patitas.turnos.ConsultaGeneral;
 import ar.edu.uade.patitas.turnos.Turno;
+import ar.edu.uade.patitas.reportes.ExportadorFichaMascotaTXT;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.io.IOException;
 import java.util.Scanner;
 
@@ -46,6 +49,7 @@ public class MenuRecepcionista extends MenuRol {
         System.out.println("9. Cobrar cargo por cancelacion tardia");
         System.out.println("10. Listar turnos");
         System.out.println("11. Cerrar sesion");
+        System.out.println("12. Exportar ficha de mascota (TXT)");
         System.out.println("0. Guardar y salir");
     }
 
@@ -63,6 +67,7 @@ public class MenuRecepcionista extends MenuRol {
             case 9: cobrarCargoCancelacion(); return AccionMenu.CONTINUAR;
             case 10: listarTurnos(); return AccionMenu.CONTINUAR;
             case 11: return AccionMenu.CERRAR_SESION;
+            case 12: exportarFichaMascota(); return AccionMenu.CONTINUAR;
             case 0: return AccionMenu.SALIR;
             default:
                 System.out.println("Opcion invalida.");
@@ -243,4 +248,44 @@ public class MenuRecepcionista extends MenuRol {
             }
         }
     }
+
+
+    private void exportarFichaMascota()
+            throws ReglaNegocioException, IOException {
+
+        exigirRecepcionista();
+
+        Mascota mascota = exigirMascota();
+
+        System.out.println("Mascota: " + mascota.getNombre());
+        System.out.println("Propietario: "
+                + mascota.getDuenio().getNombreCompleto());
+
+        boolean confirmar = ConsolaHelper.leerSiNo(
+                scanner, "Exportar ficha completa? (s/n): ");
+
+        if (!confirmar) {
+            System.out.println("Exportacion cancelada.");
+            return;
+        }
+
+        Path carpeta = Path.of("reportes");
+        Files.createDirectories(carpeta);
+
+        String idSeguro = mascota.getId()
+                .replaceAll("[^a-zA-Z0-9_-]", "_");
+
+        Path destino = carpeta.resolve(
+                "ficha_" + idSeguro + ".txt");
+
+        ExportadorFichaMascotaTXT exportador =
+                new ExportadorFichaMascotaTXT();
+
+        exportador.exportar(mascota, destino);
+
+        System.out.println("Ficha exportada correctamente:");
+        System.out.println(destino.toAbsolutePath());
+    }
+
+
 }
