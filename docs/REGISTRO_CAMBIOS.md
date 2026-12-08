@@ -92,3 +92,42 @@ Las pruebas unitarias terminaron con **59 verificaciones correctas, sin fallos**
 También probé la exportación manualmente desde el menú de recepcionista. El TXT se generó correctamente y pude abrirlo para revisar tanto el contenido como su formato.
 
 **Clases involucradas:** `ExportadorFichaMascotaTXT`, `Mascota`, `Duenio`, `Consulta`, `MenuRecepcionista` y `PruebasUnitarias`.
+
+---
+## CAMBIO-004 — Implementación del inicio de sesión gráfico
+
+### 1. ¿Qué pasaba?
+
+Patitas funcionaba únicamente mediante menús de consola. Aunque ya había separado la autenticación en `ServicioAutenticacion`, todavía no existía una interfaz gráfica que utilizara ese servicio.
+
+Quería incorporar un inicio de sesión visual sin duplicar la lógica existente ni modificar el funcionamiento de la consola.
+
+### 2. ¿Qué cambié?
+
+Creé `InicioGUI` como punto de entrada de la aplicación gráfica. Esta clase carga el sistema, inicializa los repositorios y prepara `ServicioAutenticacion` antes de abrir la ventana de login.
+
+También implementé `VentanaLogin` utilizando Java Swing, con campos para el legajo y la contraseña, un botón de ingreso y una estética propia de Patitas.
+
+Utilicé `GridBagLayout` para organizar los componentes y mantener sus dimensiones y alineaciones. Agregué un efecto hover al botón y permití enviar el formulario presionando Enter.
+
+El login utiliza `ServicioAutenticacion` para validar las credenciales y comprueba que el empleado autenticado sea un `Recepcionista`.
+
+Si las credenciales son incorrectas, aparece un mensaje rojo crema dentro del formulario. La ventana permanece abierta, conserva el legajo ingresado y limpia la contraseña para permitir otro intento.
+
+Cuando el ingreso es válido, se abre `VentanaRecepcion` y se cierra la ventana de login.
+
+Conservé el punto de entrada original `Main` para que la aplicación de consola siga funcionando de manera independiente.
+
+### 3. ¿Cómo lo comprobé?
+
+Ejecuté la aplicación desde `InicioGUI` en IntelliJ y realicé pruebas manuales:
+
+- **Credenciales válidas:** comprobé que el usuario de Recepción fuera reconocido correctamente.
+- **Contraseña incorrecta:** verifiqué que se rechazara el ingreso sin cerrar el login.
+- **Usuario inexistente:** comprobé que se mostrara el mensaje de credenciales incorrectas.
+- **Manejo de errores:** verifiqué que el mensaje apareciera dentro del formulario, conservando el legajo y limpiando la contraseña.
+- **Interfaz gráfica:** comprobé visualmente la alineación de los componentes, los colores y el funcionamiento de la ventana.
+
+La interfaz utiliza el servicio de autenticación que ya estaba separado y probado anteriormente. No fue necesario modificar las reglas de negocio.
+
+**Clases involucradas:** `InicioGUI`, `VentanaLogin`, `VentanaRecepcion`, `ServicioAutenticacion`, `RepositorioSistema`, `RepositorioUsuarios` y `SistemaPatitas`.
