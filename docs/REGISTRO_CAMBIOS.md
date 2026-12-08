@@ -162,3 +162,39 @@ También conecté `RepositorioSistema` para guardar los cambios y conservarlos e
 - Cerré y volví a abrir la aplicación, comprobando que el turno seguía registrado.
 
 **Clases involucradas:** `PanelTurnos`, `DialogoNuevoTurno`, `VentanaRecepcion`, `VentanaLogin`, `InicioGUI`, `SistemaPatitas`, `ControladorTurnos` y `RepositorioSistema`.
+
+
+---
+
+## CAMBIO-006 — Modificación de turnos y gestión gráfica de urgencias
+
+### 1. ¿Qué pasaba?
+
+La interfaz gráfica permitía consultar y registrar turnos, pero las operaciones de reprogramación, cancelación, ausencia y urgencia todavía dependían de la consola.
+
+### 2. ¿Qué cambié?
+
+Implementé `DialogoModificarTurno` para reprogramar, cancelar y marcar ausente un turno existente.
+
+También creé `DialogoUrgencia`, reutilizando la lógica del controlador para asignar un veterinario de guardia y desplazar turnos cuando corresponde.
+
+Ambos formularios mantienen la estética de Patitas, muestran los errores de negocio dentro de la ventana y solicitan confirmación antes de las operaciones importantes.
+
+Conecté los formularios con `PanelTurnos`, incorporé la actualización de la agenda después de cada operación y conservé la persistencia mediante `RepositorioSistema`.
+
+No modifiqué las reglas de negocio existentes.
+
+### 3. ¿Cómo lo comprobé?
+
+- Rechacé correctamente un ID de turno inexistente.
+- Comprobé que rechazar una confirmación no modificara el turno.
+- Verifiqué el rechazo de reprogramaciones sobre turnos pasados y horarios ocupados.
+- Reprogramé correctamente un turno a otro horario.
+- Marqué un turno como ausente.
+- Cancelé correctamente un turno.
+- Registré una urgencia con veterinario de guardia.
+- Verifiqué el rechazo de una urgencia sin guardia asignada.
+- Comprobé el desplazamiento automático de un turno por una urgencia.
+- Ejecuté las 59 pruebas unitarias y 17 funcionales, todas correctas.
+
+**Clases involucradas:** `DialogoModificarTurno`, `DialogoUrgencia`, `PanelTurnos`, `ControladorTurnos`, `SistemaPatitas` y `RepositorioSistema`.

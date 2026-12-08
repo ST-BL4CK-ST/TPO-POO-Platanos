@@ -2,6 +2,8 @@ package ar.edu.uade.patitas.gui.paneles;
 
 import ar.edu.uade.patitas.app.SistemaPatitas;
 import ar.edu.uade.patitas.gui.dialogos.DialogoNuevoTurno;
+import ar.edu.uade.patitas.gui.dialogos.DialogoModificarTurno;
+import ar.edu.uade.patitas.gui.dialogos.DialogoUrgencia;
 import ar.edu.uade.patitas.persistencia.RepositorioSistema;
 import ar.edu.uade.patitas.personas.PersonalClinica;
 import ar.edu.uade.patitas.personas.Recepcionista;
@@ -191,6 +193,8 @@ public class PanelTurnos extends JPanel {
             String descripcion =
                     turno.getFechaHora().getHora()
                             + "  |  "
+                            + turno.getId()
+                            + "  |  "
                             + turno.getMascota().getNombre()
                             + "  |  "
                             + turno.getVeterinario().getApellido()
@@ -230,13 +234,15 @@ public class PanelTurnos extends JPanel {
 
         JButton botonModificar =
                 crearBotonAccion("Modificar turno");
-        botonModificar.setEnabled(false);
+        configurarHover(botonModificar);
+        botonModificar.addActionListener(e -> abrirModificarTurno());
 
         panel.add(botonModificar);
         panel.add(Box.createVerticalStrut(15));
 
         JButton botonUrgencia = crearBotonAccion("Urgencia");
-        botonUrgencia.setEnabled(false);
+        configurarHover(botonUrgencia);
+        botonUrgencia.addActionListener(e -> abrirUrgencia());
 
         panel.add(botonUrgencia);
 
@@ -278,6 +284,34 @@ public class PanelTurnos extends JPanel {
                 boton.setBackground(Color.WHITE);
             }
         });
+    }
+
+    private void abrirUrgencia() {
+        Frame ventana = (Frame) SwingUtilities.getWindowAncestor(this);
+
+        DialogoUrgencia dialogo = new DialogoUrgencia(
+                ventana,
+                sistema,
+                recepcionista,
+                repositorio,
+                this::actualizarAgenda
+        );
+
+        dialogo.setVisible(true);
+    }
+
+    private void abrirModificarTurno() {
+        Frame ventana = (Frame) SwingUtilities.getWindowAncestor(this);
+
+        DialogoModificarTurno dialogo = new DialogoModificarTurno(
+                ventana,
+                sistema,
+                recepcionista,
+                repositorio,
+                this::actualizarAgenda
+        );
+
+        dialogo.setVisible(true);
     }
 
     private void abrirNuevoTurno() {
