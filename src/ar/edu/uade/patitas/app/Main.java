@@ -65,34 +65,52 @@ public class Main {
         }
     }
 
+
     private static PersonalClinica autenticar() throws IOException {
         int intentos = 0;
         final int MAX_INTENTOS = 3;
 
-        System.out.println("\n=== Iniciar Sesion ===");
-        while (intentos < MAX_INTENTOS) {
-            String legajo = ConsolaHelper.leerTextoNoVacio(scanner, "Usuario (legajo): ");
-            String contrasenia = ConsolaHelper.leerTexto(scanner, "Contrasenia: ");
+        ServicioAutenticacion servicio = new ServicioAutenticacion(
+                repositorioUsuarios, sistema);
 
-            if (!repositorioUsuarios.validarCredenciales(legajo, contrasenia)) {
+        System.out.println("\n=== Iniciar Sesion ===");
+
+        while (intentos < MAX_INTENTOS) {
+            String legajo = ConsolaHelper.leerTextoNoVacio(
+                    scanner, "Usuario (legajo): ");
+            String contrasenia = ConsolaHelper.leerTexto(
+                    scanner, "Contrasenia: ");
+
+            ServicioAutenticacion.Resultado resultado =
+                    servicio.autenticar(legajo, contrasenia);
+
+            if (resultado.getEstado() ==
+                    ServicioAutenticacion.Estado.CREDENCIALES_INVALIDAS) {
+
                 intentos++;
                 int restantes = MAX_INTENTOS - intentos;
-                System.out.println("Credenciales incorrectas. Intentos restantes: " + restantes);
-                if (intentos >= MAX_INTENTOS) {
-                    System.out.println("Ha superado el maximo de intentos permitidos. Saliendo...");
-                    return null;
-                }
+
+                System.out.println(
+                        "Credenciales incorrectas. Intentos restantes: "
+                                + restantes);
+
+            } else if (resultado.getEstado() ==
+                    ServicioAutenticacion.Estado.PERSONAL_NO_ENCONTRADO) {
+
+                System.out.println(
+                        "Aviso: El usuario existe en el archivo pero no hay personal asociado en el sistema.");
+
             } else {
-                PersonalClinica personal = sistema.buscarPersonalPorLegajo(legajo);
-                if (personal == null) {
-                    System.out.println("Aviso: El usuario existe en el archivo pero no hay personal asociado en el sistema.");
-                } else {
-                    return personal;
-                }
+                return resultado.getPersonal();
             }
         }
+
+        System.out.println(
+                "Ha superado el maximo de intentos permitidos. Saliendo...");
+
         return null;
     }
+
 
     private static MenuRol crearMenu(PersonalClinica usuario) {
         if (usuario instanceof Recepcionista) {

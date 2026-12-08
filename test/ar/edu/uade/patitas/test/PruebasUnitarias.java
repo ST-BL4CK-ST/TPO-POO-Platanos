@@ -35,6 +35,8 @@ import ar.edu.uade.patitas.turnos.ControladorTurnos;
 import ar.edu.uade.patitas.turnos.EstadoTurno;
 import ar.edu.uade.patitas.turnos.Turno;
 import ar.edu.uade.patitas.turnos.Vacunacion;
+import ar.edu.uade.patitas.app.ServicioAutenticacion;
+import ar.edu.uade.patitas.app.SistemaPatitas;
 import java.io.File;
 import java.io.IOException;
 import java.util.Scanner;
@@ -57,6 +59,7 @@ public class PruebasUnitarias {
         probarConversionKgLb();
         probarReintentoLectura();
         probarReglasAuditoriaT9();
+        probarServicioAutenticacion();
         System.out.println("RESULTADO: " + correctas + " correctas, " + fallidas + " fallidas");
     }
 
@@ -601,4 +604,64 @@ public class PruebasUnitarias {
         Producto producto;
         ServicioStock stock;
     }
+
+
+    private static void probarServicioAutenticacion() {
+        String ruta = "data/test_servicio_autenticacion.txt";
+        File archivo = new File(ruta);
+
+        try {
+            SistemaPatitas sistema = new SistemaPatitas();
+            RepositorioUsuarios repositorio = new RepositorioUsuarios(ruta);
+
+            // Inicializar credenciales de demostracion.
+            repositorio.validarCredenciales("R001", "1234");
+
+            Recepcionista recepcionista = new Recepcionista(
+                    "Ana", "Perez", "12345678", "1111", "R001");
+
+            sistema.registrarPersonal(recepcionista);
+
+            ServicioAutenticacion servicio =
+                    new ServicioAutenticacion(repositorio, sistema);
+
+            // Caso 1: credenciales correctas.
+            ServicioAutenticacion.Resultado correcto =
+                    servicio.autenticar("R001", "1234");
+
+            verificar("Autenticacion devuelve empleado correcto",
+                    correcto.getEstado()
+                            == ServicioAutenticacion.Estado.AUTENTICADO
+                            && correcto.getPersonal() == recepcionista);
+
+            // Caso 2: contrasenia incorrecta.
+            ServicioAutenticacion.Resultado incorrecto =
+                    servicio.autenticar("R001", "incorrecta");
+
+            verificar("Autenticacion rechaza credenciales invalidas",
+                    incorrecto.getEstado()
+                            == ServicioAutenticacion.Estado.CREDENCIALES_INVALIDAS
+                            && incorrecto.getPersonal() == null);
+
+            // Caso 3: usuario valido sin empleado asociado.
+            ServicioAutenticacion.Resultado sinPersonal =
+                    servicio.autenticar("V001", "1234");
+
+            verificar("Autenticacion detecta personal no asociado",
+                    sinPersonal.getEstado()
+                            == ServicioAutenticacion.Estado.PERSONAL_NO_ENCONTRADO
+                            && sinPersonal.getPersonal() == null);
+
+        } catch (IOException | ReglaNegocioException ex) {
+            verificar("Preparacion del servicio de autenticacion", false);
+            System.out.println(ex.getMessage());
+
+        } finally {
+            if (archivo.exists()) {
+                archivo.delete();
+            }
+        }
+    }
+
+
 }

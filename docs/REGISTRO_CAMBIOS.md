@@ -34,3 +34,30 @@ Después de modificar el método y agregar la segunda prueba, el resultado fue d
 **Clases involucradas:** `ControladorTurnos`, `Agenda`, `Duenio` y `PruebasUnitarias`.
 
 ---
+## CAMBIO-002 — Separación de la autenticación de Main
+
+### 1. ¿Qué pasaba?
+
+En la primera versión de Patitas, `Main` se encargaba de pedir las credenciales, validarlas y buscar al empleado correspondiente dentro del sistema.
+
+Esto funcionaba bien para la aplicación de consola, pero al querer agregar una interfaz gráfica iba a ser necesario repetir parte de esa lógica.
+
+### 2. ¿Qué cambié?
+
+Creé `ServicioAutenticacion` para separar la validación de credenciales de la interfaz.
+
+Ahora `Main` se encarga de pedir los datos y mostrar los mensajes, mientras que el servicio consulta `RepositorioUsuarios` y busca al empleado en `SistemaPatitas`.
+
+El servicio también devuelve un resultado que permite distinguir entre un login correcto, credenciales incorrectas y un usuario sin personal asociado.
+
+De esta manera, tanto la consola como la futura interfaz Swing van a poder utilizar la misma lógica de autenticación.
+
+### 3. ¿Cómo lo comprobé?
+
+Primero compilé el proyecto y probé el inicio de sesión desde IntelliJ, verificando que siguiera funcionando el menú de recepcionista.
+
+Después agregué tres pruebas unitarias para comprobar los posibles resultados del nuevo servicio, usando un archivo temporal de usuarios para no modificar los datos reales.
+
+Finalmente, ejecuté las pruebas del proyecto y obtuve **55 verificaciones unitarias y 17 funcionales correctas, sin fallos**.
+
+**Clases involucradas:** `Main`, `ServicioAutenticacion`, `RepositorioUsuarios`, `SistemaPatitas` y `PruebasUnitarias`.
