@@ -198,3 +198,31 @@ No modifiqué las reglas de negocio existentes.
 - Ejecuté las 59 pruebas unitarias y 17 funcionales, todas correctas.
 
 **Clases involucradas:** `DialogoModificarTurno`, `DialogoUrgencia`, `PanelTurnos`, `ControladorTurnos`, `SistemaPatitas` y `RepositorioSistema`.
+## CAMBIO-007 — Gestión gráfica de mascotas y propietarios
+
+### 1. ¿Qué pasaba?
+
+La interfaz gráfica de recepción permitía gestionar turnos y urgencias, pero el registro de propietarios, el alta de mascotas, las transferencias y la consulta de fichas todavía dependían de la consola.
+
+### 2. ¿Qué cambié?
+
+Incorporé la sección **Mascotas y dueños** a la ventana de recepción, manteniendo la navegación lateral y el diseño visual de Patitas.
+
+Implementé formularios gráficos para registrar propietarios, registrar mascotas y transferir mascotas entre propietarios existentes, reutilizando las operaciones del sistema.
+
+También agregué un listado de mascotas con buscador y una ficha de detalle que muestra los datos de la mascota y su propietario actual.
+
+Integré el exportador de fichas clínicas a TXT desde la interfaz gráfica, permitiendo seleccionar el destino mediante un `JFileChooser`.
+
+Las operaciones utilizan el sistema y el repositorio existentes, conservando la persistencia y evitando duplicar las reglas de negocio.
+
+### 3. ¿Cómo lo comprobé?
+
+- Registré un nuevo propietario desde la interfaz gráfica.
+- Registré una mascota asociada a ese propietario.
+- Creé otro propietario y transferí la mascota a su registro.
+- Verifiqué que el listado mostrara correctamente la mascota y su nuevo propietario.
+- Exporté su ficha clínica a TXT y comprobé su contenido.
+- Cerré y reinicié la aplicación y confirmé que la mascota seguía registrada con su nuevo propietario.
+
+**Clases involucradas:** `VentanaRecepcion`, `PanelMascotasDuenios`, `PanelListadoMascotas`, `DialogoMascotasBase`, `DialogoRegistrarDuenio`, `DialogoRegistrarMascota`, `DialogoTransferirMascota`, `SistemaPatitas`, `RepositorioSistema` y `ExportadorFichaMascotaTXT`.
