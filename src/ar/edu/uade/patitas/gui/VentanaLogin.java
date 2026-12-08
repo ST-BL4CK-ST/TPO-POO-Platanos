@@ -3,6 +3,8 @@ package ar.edu.uade.patitas.gui;
 
 import ar.edu.uade.patitas.app.ServicioAutenticacion;
 import ar.edu.uade.patitas.personas.Recepcionista;
+import ar.edu.uade.patitas.app.SistemaPatitas;
+import ar.edu.uade.patitas.persistencia.RepositorioSistema;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -24,12 +26,20 @@ public class VentanaLogin extends JFrame {
     private final JTextField campoUsuario;
     private final JPasswordField campoContrasenia;
     private final ServicioAutenticacion autenticacion;
+    private final SistemaPatitas sistema;
+    private final RepositorioSistema repositorio;
 
     private final JPanel panelError;
     private final JTextArea textoError;
 
-    public VentanaLogin(ServicioAutenticacion autenticacion) {
+    public VentanaLogin(
+            ServicioAutenticacion autenticacion,
+            SistemaPatitas sistema,
+            RepositorioSistema repositorio
+    ) {
         this.autenticacion = autenticacion;
+        this.sistema = sistema;
+        this.repositorio = repositorio;
 
         setTitle("Patitas 2.0 | Iniciar sesión");
         setSize(480, 520);
@@ -207,7 +217,11 @@ public class VentanaLogin extends JFrame {
 
                 case AUTENTICADO:
                     if (resultado.getPersonal() instanceof Recepcionista) {
-                        VentanaRecepcion recepcion = new VentanaRecepcion();
+                        VentanaRecepcion recepcion = new VentanaRecepcion(
+                                sistema,
+                                (Recepcionista) resultado.getPersonal(),
+                                repositorio
+                        );
                         recepcion.setVisible(true);
                         dispose();
                     } else {

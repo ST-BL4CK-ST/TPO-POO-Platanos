@@ -28,7 +28,7 @@ public class InicioGUI {
                     new ServicioAutenticacion(repositorioUsuarios, sistema);
 
             SwingUtilities.invokeLater(() -> {
-                VentanaLogin login = new VentanaLogin(servicioAutenticacion);
+                VentanaLogin login = new VentanaLogin(servicioAutenticacion, sistema,repositorioSistema);
                 login.setVisible(true);
             });
 

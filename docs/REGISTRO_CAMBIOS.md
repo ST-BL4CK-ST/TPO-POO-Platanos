@@ -131,3 +131,34 @@ Ejecuté la aplicación desde `InicioGUI` en IntelliJ y realicé pruebas manuale
 La interfaz utiliza el servicio de autenticación que ya estaba separado y probado anteriormente. No fue necesario modificar las reglas de negocio.
 
 **Clases involucradas:** `InicioGUI`, `VentanaLogin`, `VentanaRecepcion`, `ServicioAutenticacion`, `RepositorioSistema`, `RepositorioUsuarios` y `SistemaPatitas`.
+
+---
+
+## CAMBIO-005 — Visualización y registro gráfico de turnos
+
+### 1. ¿Qué pasaba?
+
+La aplicación gráfica permitía iniciar sesión y abrir Recepción, pero todavía no mostraba los turnos reales ni permitía registrarlos.
+
+### 2. ¿Qué cambié?
+
+Separé la pantalla de turnos en `PanelTurnos`, manteniendo `VentanaRecepcion` como contenedor de la interfaz.
+
+Conecté el panel con las agendas existentes de los veterinarios para mostrar los turnos del día, ordenados cronológicamente.
+
+Implementé `DialogoNuevoTurno` con Java Swing, reutilizando `ControladorTurnos.asignarTurno()` para aplicar las reglas de negocio existentes.
+
+Incorporé mensajes de error dentro del formulario, un efecto hover para el botón y actualización automática de la agenda después de registrar un turno.
+
+También conecté `RepositorioSistema` para guardar los cambios y conservarlos entre ejecuciones.
+
+### 3. ¿Cómo lo comprobé?
+
+- Registré un turno desde la consola y comprobé que apareciera en la GUI.
+- Verifiqué que una mascota inexistente fuera rechazada.
+- Comprobé que un arancel negativo fuera rechazado.
+- Registré correctamente un turno desde la interfaz gráfica.
+- Verifiqué que la agenda se actualizara sin reiniciar.
+- Cerré y volví a abrir la aplicación, comprobando que el turno seguía registrado.
+
+**Clases involucradas:** `PanelTurnos`, `DialogoNuevoTurno`, `VentanaRecepcion`, `VentanaLogin`, `InicioGUI`, `SistemaPatitas`, `ControladorTurnos` y `RepositorioSistema`.
