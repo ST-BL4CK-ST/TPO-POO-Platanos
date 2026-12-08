@@ -4,6 +4,7 @@ import ar.edu.uade.patitas.app.SistemaPatitas;
 import ar.edu.uade.patitas.gui.paneles.PanelTurnos;
 import ar.edu.uade.patitas.gui.paneles.PanelMascotasDuenios;
 import ar.edu.uade.patitas.gui.paneles.PanelListadoMascotas;
+import ar.edu.uade.patitas.gui.paneles.PanelCobros;
 import ar.edu.uade.patitas.persistencia.RepositorioSistema;
 import ar.edu.uade.patitas.personas.Recepcionista;
 
@@ -40,7 +41,7 @@ public class VentanaRecepcion extends JFrame {
         paginas.add(new PanelTurnos(sistema, recepcionista, repositorio), "TURNOS");
         paginas.add(mascotas, "MASCOTAS");
         paginas.add(listado, "LISTADO");
-        paginas.add(crearPanelPendiente(), "COBROS");
+        paginas.add(new PanelCobros(sistema, recepcionista, repositorio), "COBROS");
 
         JPanel principal = new JPanel(new BorderLayout());
         principal.setBackground(CREMA);
@@ -122,13 +123,4 @@ public class VentanaRecepcion extends JFrame {
         itemCobros.setBackground("COBROS".equals(pagina) ? VERDE_CLARO : VERDE);
     }
 
-    private JPanel crearPanelPendiente() {
-        JPanel panel = new JPanel(new GridBagLayout());
-        panel.setBackground(CREMA);
-        JLabel aviso = new JLabel("Cobros — próxima sección");
-        aviso.setFont(new Font("SansSerif", Font.BOLD, 22));
-        aviso.setForeground(VERDE);
-        panel.add(aviso);
-        return panel;
-    }
 }

@@ -226,3 +226,37 @@ Las operaciones utilizan el sistema y el repositorio existentes, conservando la 
 - Cerré y reinicié la aplicación y confirmé que la mascota seguía registrada con su nuevo propietario.
 
 **Clases involucradas:** `VentanaRecepcion`, `PanelMascotasDuenios`, `PanelListadoMascotas`, `DialogoMascotasBase`, `DialogoRegistrarDuenio`, `DialogoRegistrarMascota`, `DialogoTransferirMascota`, `SistemaPatitas`, `RepositorioSistema` y `ExportadorFichaMascotaTXT`.
+
+## CAMBIO-008 — Gestión gráfica de cobros
+
+### 1. ¿Qué pasaba?
+
+La interfaz gráfica de recepción ya permitía gestionar turnos, urgencias, mascotas y propietarios, pero las operaciones de facturación y cobros todavía dependían de la consola.
+
+### 2. ¿Qué cambié?
+
+Incorporé la sección **Cobros** a la ventana de recepción, manteniendo la navegación lateral y el diseño visual de Patitas.
+
+Implementé tres formularios gráficos:
+
+- **Cobrar factura:** permite ingresar el número de factura, seleccionar el medio de pago y establecer cuotas cuando corresponde. Los descuentos y recargos se calculan mediante la lógica existente.
+- **Cobrar cancelación:** permite identificar al propietario mediante su DNI y abonar total o parcialmente los cargos pendientes.
+- **Cobrar seña:** permite registrar el pago de una seña pendiente para rehabilitar la solicitud de turnos. El modelo actual no establece un importe monetario para esta operación.
+
+Los formularios reutilizan los controladores existentes, muestran los errores de negocio dentro de la ventana y conservan la persistencia mediante `RepositorioSistema`.
+
+No modifiqué las reglas de negocio.
+
+### 3. ¿Cómo lo comprobé?
+
+- Intenté cobrar una factura inexistente y verifiqué que se rechazara.
+- Cobré correctamente la factura F-2 en efectivo.
+- Intenté cobrar nuevamente F-2 y comprobé que el sistema rechazara el pago duplicado.
+- Intenté cobrar una cancelación a un propietario inexistente y verifiqué el rechazo.
+- Intenté cobrar una cancelación a un propietario sin cargos pendientes y comprobé que se rechazara.
+- Intenté cobrar una seña a un propietario sin seña pendiente y comprobé que se rechazara.
+- Verifiqué que los mensajes de error aparecieran dentro de los formularios, sin cerrar la aplicación.
+
+**Pruebas manuales pendientes:** cobro parcial y total de una cancelación con deuda real, y cobro de una seña efectivamente pendiente. Estos escenarios requieren preparar datos de prueba válidos.
+
+**Clases involucradas:** `VentanaRecepcion`, `PanelCobros`, `DialogoCobroBase`, `DialogoCobrarFactura`, `DialogoCobrarCancelacion`, `DialogoCobrarSena`, `ControladorFacturacion` y `RepositorioSistema`.
