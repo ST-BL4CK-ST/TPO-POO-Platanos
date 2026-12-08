@@ -49,6 +49,8 @@ public class PruebasUnitarias {
         probarStockFIFO();
         probarComparatorPersonalizado();
         probarSuperposicionTurnos();
+        probarReprogramacionRechazadaSinCargo();
+        probarReprogramacionValidaConCargo();
         probarConfirmacionConsulta();
         probarFaltaStockSinCambios();
         probarRepositorioUsuarios();
@@ -117,6 +119,90 @@ public class PruebasUnitarias {
             verificar("Agenda rechaza superposicion", rechazo);
         } catch (ReglaNegocioException e) {
             verificar("Preparacion superposicion", false);
+        }
+    }
+
+
+    private static void probarReprogramacionRechazadaSinCargo() {
+        try {
+            Escenario e = crearEscenario(5);
+            ControladorTurnos controlador = new ControladorTurnos();
+            Fecha fecha = new Fecha(2, 11, 2026);
+            FechaHora original = new FechaHora(fecha, new Hora(14, 0));
+            FechaHora ocupado = new FechaHora(fecha, new Hora(16, 0));
+            FechaHora solicitud = new FechaHora(fecha, new Hora(13, 0));
+            Turno turnoOriginal = controlador.asignarTurno(
+                    e.recepcionista, e.mascota, e.veterinario,
+                    original, new ConsultaGeneral(1000));
+            controlador.asignarTurno(
+                    e.recepcionista, e.mascota, e.veterinario,
+                    ocupado, new ConsultaGeneral(1000));
+            double cargoInicial = e.duenio.getCargoPendiente();
+            boolean rechazo = false;
+            try {
+                controlador.reprogramarTurno(
+                        e.recepcionista, turnoOriginal,
+                        ocupado, solicitud);
+            } catch (ReglaNegocioException ex) {
+                rechazo = true;
+            }
+
+            verificar("Reprogramacion rechaza horario ocupado",
+                    rechazo);
+            verificar("Reprogramacion rechazada conserva horario",
+                    turnoOriginal.getFechaHora().equals(original));
+            verificar("Reprogramacion rechazada no genera cargo",
+                    Double.compare(
+                            cargoInicial,
+                            e.duenio.getCargoPendiente()) == 0);
+        } catch (ReglaNegocioException ex) {
+            verificar("Preparacion de reprogramacion sin cargo", false);
+        }
+    }
+
+
+    private static void probarReprogramacionValidaConCargo() {
+        try {
+            Escenario e = crearEscenario(5);
+            ControladorTurnos controlador = new ControladorTurnos();
+
+            Fecha fecha = new Fecha(2, 11, 2026);
+
+            FechaHora original = new FechaHora(fecha, new Hora(14, 0));
+            FechaHora nuevoHorario = new FechaHora(fecha, new Hora(16, 0));
+            FechaHora solicitud = new FechaHora(fecha, new Hora(13, 0));
+
+            Turno turno = controlador.asignarTurno(
+                    e.recepcionista,
+                    e.mascota,
+                    e.veterinario,
+                    original,
+                    new ConsultaGeneral(1000)
+            );
+
+            double cargoInicial = e.duenio.getCargoPendiente();
+
+            controlador.reprogramarTurno(
+                    e.recepcionista,
+                    turno,
+                    nuevoHorario,
+                    solicitud
+            );
+
+            verificar("Reprogramacion valida cambia horario",
+                    turno.getFechaHora().equals(nuevoHorario));
+
+            verificarDouble(
+                    "Reprogramacion tardia aplica cargo del 20%",
+                    cargoInicial + 200.0,
+                    e.duenio.getCargoPendiente()
+            );
+
+            verificar("Reprogramacion conserva estado programado",
+                    turno.getEstado() == EstadoTurno.PROGRAMADO);
+
+        } catch (ReglaNegocioException ex) {
+            verificar("Reprogramacion valida sin excepciones", false);
         }
     }
 

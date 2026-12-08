@@ -39,23 +39,39 @@ public class ControladorTurnos implements Serializable {
         return veterinario.agendarTurno(mascota, fechaHora, atencion);
     }
 
+
     public void reprogramarTurno(PersonalClinica usuario, Turno turno, FechaHora nuevaFechaHora, FechaHora momentoSolicitud)
             throws ReglaNegocioException {
         validarRecepcion(usuario);
+
+        double cargo = 0.0;
         if (momentoSolicitud != null) {
             int minutos = momentoSolicitud.minutosHasta(turno.getFechaHora());
-            if (minutos < 0) throw new ReglaNegocioException("No se puede reprogramar un turno que ya paso");
+            if (minutos < 0) {
+                throw new ReglaNegocioException(
+                        "No se puede reprogramar un turno que ya paso");
+            }
             if (minutos < 120) {
-                double cargo = turno.getAtencion().getArancel() * 0.20;
-                turno.getMascota().getDuenio().agregarCargoPendiente(cargo);
+                cargo = turno.getAtencion().getArancel() * 0.20;
             }
         }
+
         Veterinario vet = turno.getVeterinario();
         int duracion = turno.getAtencion().getDuracionMinutos();
-        if (!vet.dentroDeHorario(nuevaFechaHora, duracion) || vet.getAgenda().haySuperposicion(nuevaFechaHora, duracion, turno)) {
-            throw new ReglaNegocioException("El nuevo horario no esta disponible");
+
+        if (!vet.dentroDeHorario(nuevaFechaHora, duracion)
+                || vet.getAgenda().haySuperposicion(
+                nuevaFechaHora, duracion, turno)) {
+
+            throw new ReglaNegocioException(
+                    "El nuevo horario no esta disponible");
         }
+
         turno.reprogramar(nuevaFechaHora);
+
+        if (cargo > 0) {
+            turno.getMascota().getDuenio().agregarCargoPendiente(cargo);
+        }
     }
 
     public void reprogramarTurno(PersonalClinica usuario, Turno turno, FechaHora nuevaFechaHora)
