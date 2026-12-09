@@ -220,7 +220,8 @@ public class VentanaLogin extends JFrame {
                         VentanaRecepcion recepcion = new VentanaRecepcion(
                                 sistema,
                                 (Recepcionista) resultado.getPersonal(),
-                                repositorio
+                                repositorio,
+                                () -> new VentanaLogin(autenticacion, sistema, repositorio).setVisible(true)
                         );
                         recepcion.setVisible(true);
                         dispose();

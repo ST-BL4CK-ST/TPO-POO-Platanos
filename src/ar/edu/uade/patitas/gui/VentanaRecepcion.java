@@ -23,9 +23,11 @@ public class VentanaRecepcion extends JFrame {
     private JPanel itemMascotas;
     private JPanel itemCobros;
     private final PanelListadoMascotas listado;
+    private final Runnable alCerrarSesion;
 
     public VentanaRecepcion(SistemaPatitas sistema, Recepcionista recepcionista,
-            RepositorioSistema repositorio) {
+            RepositorioSistema repositorio, Runnable alCerrarSesion) {
+        this.alCerrarSesion = alCerrarSesion;
         setTitle("Patitas 2.0 | Recepción");
         setSize(1000, 650);
         setMinimumSize(new Dimension(850, 550));
@@ -86,10 +88,22 @@ public class VentanaRecepcion extends JFrame {
         superior.add(itemCobros);
         sidebar.add(superior, BorderLayout.NORTH);
 
-        JLabel cerrarSesion = new JLabel("Cerrar sesión", SwingConstants.CENTER);
+        JButton cerrarSesion = new JButton("Cerrar sesión");
         cerrarSesion.setForeground(Color.WHITE);
+        cerrarSesion.setBackground(VERDE);
+        cerrarSesion.setBorder(BorderFactory.createEmptyBorder(12, 4, 12, 4));
         cerrarSesion.setFont(new Font("SansSerif", Font.PLAIN, 14));
-        // Se conectará con el flujo de login al implementar el cierre de sesión.
+        cerrarSesion.setFocusPainted(false);
+        cerrarSesion.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+        cerrarSesion.addActionListener(e -> {
+            int respuesta = JOptionPane.showConfirmDialog(this,
+                    "¿Querés cerrar la sesión actual?", "Cerrar sesión",
+                    JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE);
+            if (respuesta == JOptionPane.YES_OPTION) {
+                dispose();
+                alCerrarSesion.run();
+            }
+        });
         sidebar.add(cerrarSesion, BorderLayout.SOUTH);
         return sidebar;
     }

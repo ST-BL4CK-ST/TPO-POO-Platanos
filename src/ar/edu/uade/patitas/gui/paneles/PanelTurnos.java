@@ -33,6 +33,10 @@ public class PanelTurnos extends JPanel {
     private final Recepcionista recepcionista;
     private final RepositorioSistema repositorio;
 
+    private final JLabel tituloAgenda = new JLabel();
+    private final JLabel avisoAgenda = new JLabel();
+    private final JTextField campoFecha = new JTextField(10);
+
     private final DefaultListModel<String> modeloTurnos =
             new DefaultListModel<>();
 
@@ -110,11 +114,30 @@ public class PanelTurnos extends JPanel {
                 new EmptyBorder(20, 20, 20, 20)
         ));
 
-        JLabel titulo = new JLabel("Turnos de hoy");
-        titulo.setFont(new Font("SansSerif", Font.BOLD, 18));
-        titulo.setForeground(TEXTO);
+        JPanel cabecera = new JPanel(new BorderLayout(0, 8));
+        cabecera.setOpaque(false);
+        tituloAgenda.setFont(new Font("SansSerif", Font.BOLD, 18));
+        tituloAgenda.setForeground(TEXTO);
+        cabecera.add(tituloAgenda, BorderLayout.NORTH);
 
-        panel.add(titulo, BorderLayout.NORTH);
+        JPanel filtro = new JPanel(new FlowLayout(FlowLayout.LEFT, 5, 0));
+        filtro.setOpaque(false);
+        filtro.add(new JLabel("Fecha:"));
+        campoFecha.setText(fechaTexto(LocalDate.now()));
+        campoFecha.setToolTipText("dd/MM/aaaa");
+        filtro.add(campoFecha);
+        JButton buscar = new JButton("Ver");
+        buscar.addActionListener(e -> actualizarAgenda());
+        campoFecha.addActionListener(e -> actualizarAgenda());
+        filtro.add(buscar);
+        JButton hoy = new JButton("Hoy");
+        hoy.addActionListener(e -> {
+            campoFecha.setText(fechaTexto(LocalDate.now()));
+            actualizarAgenda();
+        });
+        filtro.add(hoy);
+        cabecera.add(filtro, BorderLayout.CENTER);
+        panel.add(cabecera, BorderLayout.NORTH);
 
         // Lista de turnos reales
         JList<String> listaTurnos = new JList<>(modeloTurnos);
@@ -133,7 +156,7 @@ public class PanelTurnos extends JPanel {
 
         // Mensaje informativo, no seleccionable
         JLabel mensajeVacio = new JLabel(
-                "No hay turnos registrados para hoy.",
+                "No hay turnos registrados para esa fecha.",
                 SwingConstants.CENTER
         );
         mensajeVacio.setForeground(Color.GRAY);
@@ -147,13 +170,9 @@ public class PanelTurnos extends JPanel {
 
         panel.add(contenidoAgenda, BorderLayout.CENTER);
 
-        JLabel aviso = new JLabel(
-                "Se muestran los turnos correspondientes al día actual."
-        );
-        aviso.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        aviso.setForeground(Color.GRAY);
-
-        panel.add(aviso, BorderLayout.SOUTH);
+        avisoAgenda.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        avisoAgenda.setForeground(Color.GRAY);
+        panel.add(avisoAgenda, BorderLayout.SOUTH);
 
         return panel;
     }
@@ -162,13 +181,18 @@ public class PanelTurnos extends JPanel {
     public void actualizarAgenda() {
         modeloTurnos.clear();
 
-        LocalDate hoy = LocalDate.now();
-
-        Fecha fechaHoy = new Fecha(
-                hoy.getDayOfMonth(),
-                hoy.getMonthValue(),
-                hoy.getYear()
-        );
+        Fecha fechaElegida;
+        try {
+            fechaElegida = Fecha.desdeTexto(campoFecha.getText().trim());
+            campoFecha.setBorder(UIManager.getBorder("TextField.border"));
+        } catch (RuntimeException ex) {
+            campoFecha.setBorder(BorderFactory.createLineBorder(new Color(165, 55, 45)));
+            avisoAgenda.setText("Fecha inválida. Usá dd/MM/aaaa.");
+            tarjetasAgenda.show(contenidoAgenda, "VACIO");
+            return;
+        }
+        tituloAgenda.setText("Turnos del " + fechaElegida);
+        avisoAgenda.setText("Agenda correspondiente al " + fechaElegida + ".");
 
         List<Turno> turnosHoy = new ArrayList<>();
 
@@ -180,7 +204,7 @@ public class PanelTurnos extends JPanel {
                         veterinario.getAgenda().getTurnosOrdenados()) {
 
                     if (turno.getFechaHora()
-                            .getFecha().equals(fechaHoy)) {
+                            .getFecha().equals(fechaElegida)) {
                         turnosHoy.add(turno);
                     }
                 }
@@ -209,6 +233,11 @@ public class PanelTurnos extends JPanel {
         } else {
             tarjetasAgenda.show(contenidoAgenda, "LISTA");
         }
+    }
+
+    private static String fechaTexto(LocalDate fecha) {
+        return String.format("%02d/%02d/%04d", fecha.getDayOfMonth(),
+                fecha.getMonthValue(), fecha.getYear());
     }
 
     private JPanel crearPanelAcciones() {

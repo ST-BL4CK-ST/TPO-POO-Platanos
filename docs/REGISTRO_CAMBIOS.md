@@ -260,3 +260,33 @@ No modifiqué las reglas de negocio.
 **Pruebas manuales pendientes:** cobro parcial y total de una cancelación con deuda real, y cobro de una seña efectivamente pendiente. Estos escenarios requieren preparar datos de prueba válidos.
 
 **Clases involucradas:** `VentanaRecepcion`, `PanelCobros`, `DialogoCobroBase`, `DialogoCobrarFactura`, `DialogoCobrarCancelacion`, `DialogoCobrarSena`, `ControladorFacturacion` y `RepositorioSistema`.
+
+## CAMBIO-009 — Mejoras finales de navegación y consultas
+
+### 1. ¿Qué pasaba?
+
+La interfaz gráfica de recepción ya permitía gestionar turnos, mascotas, propietarios y cobros, pero todavía tenía algunas limitaciones de uso.
+
+El texto «Cerrar sesión» no realizaba ninguna acción, la sección de Cobros no permitía consultar las facturas pendientes y la agenda de Turnos mostraba únicamente los turnos del día actual.
+
+### 2. ¿Qué cambié?
+
+Implementé tres mejoras:
+
+- **Cerrar sesión:** convertí la opción de la barra lateral en una acción funcional que solicita confirmación, cierra la ventana de recepción y permite regresar al inicio de sesión sin finalizar la aplicación.
+- **Consulta de facturas pendientes:** incorporé una opción en Cobros para visualizar las facturas pendientes, consultar sus datos y copiar su identificador para facilitar el cobro.
+- **Consulta de turnos por fecha:** agregué a la agenda un campo para seleccionar una fecha y botones para consultar sus turnos o regresar rápidamente a la fecha actual.
+
+Para implementar estas funciones reutilicé las entidades y operaciones existentes del sistema. No modifiqué los controladores, la persistencia ni las reglas de negocio.
+
+### 3. ¿Cómo lo comprobé?
+
+- Cerré sesión desde la interfaz gráfica y regresé correctamente al login.
+- Volví a iniciar sesión sin reiniciar la aplicación.
+- Abrí la consulta de facturas pendientes desde Cobros.
+- Comprobé que la consulta mostrara las facturas disponibles para cobrar.
+- Consulté la agenda de turnos utilizando una fecha distinta de la actual.
+- Regresé a la agenda del día mediante el botón «Hoy».
+- Verifiqué que las tres mejoras funcionaran junto con los módulos gráficos ya implementados.
+
+**Clases involucradas:** `VentanaLogin`, `VentanaRecepcion`, `PanelTurnos` y `PanelCobros`.
